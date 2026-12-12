@@ -1,0 +1,11 @@
+{
+  "name":"redirectsift",
+  "version":"1.0.0",
+  "description":"Local lint checks for Shopify URL redirect imports, including overlaps with existing redirect maps and a live path inventory.",
+  "type":"module","bin":{"redirectsift":"./cli.mjs"},
+  "engines":{"node":">=20"},"scripts":{"test":"node --test test.mjs"},
+  "license":"MIT",
+  "dependencies":{"papaparse":"5.7.1"},
+  "repository":"github:petrvlcek232/redirectsift",
+  "homepage":"https://redirectsift.vercel.app/?ref=github"
+}

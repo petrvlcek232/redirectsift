@@ -1,0 +1,4 @@
+Redirect from,Redirect to
+/outlet,/collections/sale
+/vip,/pages/members
+/old-archive,/archive
