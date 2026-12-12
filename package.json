@@ -1,7 +1,7 @@
 {
   "name": "redirectsift",
-  "version": "1.1.0",
-  "description": "Local lint checks for Shopify URL redirect imports, including overlaps with existing redirect maps and a live path inventory.",
+  "version": "1.2.0",
+  "description": "Local Shopify redirect CSV checks before import and expected vs. actual URL checks from a Screaming Frog All Redirects export.",
   "type": "module",
   "bin": {
     "redirectsift": "./cli.mjs"

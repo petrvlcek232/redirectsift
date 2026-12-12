@@ -1,0 +1,9 @@
+Chain Type,Number of Redirects,Redirect Loop,Temp Redirect in Chain,Address,Final Address,Indexability,Indexability Status,Final Content,Final Status Code,Final Status,Status Code 1,Redirect Type 1
+HTTP Redirect,1,False,False,https://linen.example/summer,https://linen.example/collections/linen,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/shirt,https://linen.example/products/oat-shirt,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/lookbook,https://linen.example/pages/field-notes,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/gifts,https://linen.example/collections/gifts,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/journal,https://linen.example/blogs/dispatches,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/visit,https://linen.example/pages/stores,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/missing,https://linen.example/pages/about,Indexable,,text/html,200,OK,301,HTTP Redirect
+HTTP Redirect,1,False,False,https://linen.example/guide,https://linen.example/blogs/guides/washing-linen,Indexable,,text/html,200,OK,308,HTTP Redirect

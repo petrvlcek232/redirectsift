@@ -1,18 +1,37 @@
 # RedirectSift
 
-Check a Shopify redirect CSV before it changes a store. This small command-line tool compares proposed rules with your current export and an optional set of live pages. It reads local files, prints row numbers and never uses your Shopify credentials.
+Check Shopify redirect maps before import and compare them with **Screaming Frog All Redirects** exports after launch. This local command-line utility flags loops, accidental replacements and wrong final URLs. It uses no store credentials and makes no live requests.
 
-[Try the browser version with a sample migration](https://redirectsift.vercel.app/?ref=github#sample) · [CSV format guide](https://redirectsift.vercel.app/guide) · [Shopify's URL redirect rules](https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect)
+[Try it in a browser](https://redirectsift.vercel.app/?ref=github#sample) · [Download the CLI](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.2.0) · [CSV format guide](https://redirectsift.vercel.app/guide?ref=github)
+
+[![A single 301 can end in HTTP 200 on the wrong product. Watch the sample migration.](docs/comparison.jpg)](https://redirectsift.vercel.app/demo?ref=github)
+
+**Why compare URLs?** The plan says `/shirt` should go to `/products/oat-shirt`. The crawl shows `/products/linen-shirt`, which still returns 200. [Follow the worked example](docs/check-a-migration.md) or [compare the sample now](https://redirectsift.vercel.app/redirect-map-checker?ref=github#sample).
 
 ## Run the release without installing dependencies
 
-Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.1.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and three fictional CSVs.
+Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.2.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and six fictional CSVs.
 
 ```sh
 node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --markdown
 ```
 
 The exercise deliberately reports issues and exits with status 1. Check the **Would overwrite** entry against the two source files. You can also try the [interactive sample project](https://redirectsift.vercel.app/?ref=github#sample) in a browser or [get the two-column CSV template](https://redirectsift.vercel.app/shopify-redirect-template?ref=github).
+
+## Compare the approved map with the crawl
+
+```sh
+node redirectsift.mjs example/approved.csv --crawl example/all-redirects.csv
+node redirectsift.mjs example/approved.csv --crawl example/recrawl.csv --strict --markdown
+```
+
+The first file gives two matches out of eight, with one wrong page, one failure, three rows to review and one missing observation. The second fixture shows a corrected result with eight matches. Both use the same plan. The files illustrate the English export format.
+
+- The checker looks for a single permanent HTTP 301 or 308 to the exact expected URL and a final 200. It also checks issues flagged by the report. Confirm page content separately.
+- `--from https://old.example` and `--to https://new.example` supply origins for paths during a domain change. The [worked example](docs/check-a-migration.md) explains the columns.
+- `--json` includes counts and issue record numbers. `--markdown` gives a table of counts. These reports omit raw URLs.
+- A missed match exits with code 1. `--strict` also fails on extra observations or invalid starting URLs. Invalid files or options exit with code 2.
+- Run the pre-import and after-launch checks separately. `--crawl` cannot be combined with `--current` or `--live`.
 
 ## Run from the source repository
 
@@ -30,7 +49,7 @@ node cli.mjs example/proposed.csv --current example/current.csv --live example/l
 
 The example intentionally exits with code 1. Its 18 records include five blocked rules, two requiring review, two skips, one chain and eight direct routes.
 
-## Check your own migration
+## Check your own files before import
 
 ```sh
 node cli.mjs proposed.csv --current existing.csv --live live-pages.csv --json > review.json
@@ -60,10 +79,10 @@ node cli.mjs proposed.csv --current existing.csv --markdown > migration-notes.md
 - Common reserved Shopify sources, collection filters, query strings, possible wildcards and unsafe path variants
 - Live sources and destinations missing from the supplied inventory
 
-This is conservative static analysis. It cannot verify current HTTP responses, content relevance, locale rules or whether Shopify will accept a given file. Treat each proposed match as a decision for a human. Test your URLs before and after the migration.
+This is conservative static analysis. It cannot verify current HTTP responses, content relevance, locale rules or whether Shopify will accept a given file. Treat each proposed match as a decision for a human. Test your URLs before and after the migration. See [Shopify’s redirect rules](https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect).
 
 ## Need a clean export?
 
 The [browser checker](https://redirectsift.vercel.app/?ref=github) has a row editor, a free sample and small-file exports. For US businesses, the [offline editions](https://redirectsift.vercel.app/pricing?ref=github) add full-size exports and client reporting. Solo is $49 for one person. Agency is $149 for up to five at one firm. Each price is a single purchase of version 1. This repository contains the free MIT-licensed command-line checker only. No subscription or account is required for it.
 
-Maintained by GEO Tracker AI. Independent of Shopify. Please use synthetic examples for bug reports. Never include a client CSV or tokens in public issues.
+Maintained by GEO Tracker AI. Independent of Shopify and Screaming Frog. Please use synthetic examples for bug reports. Never include a client CSV or tokens in public issues.
