@@ -6,7 +6,7 @@ Imagine importing a perfect redirect map and still leaving a busy landing page b
 
 ## Run this exercise
 
-All four CSVs describe a fictional store. Run the command from the extracted [portable release](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.0) with Node.js 20 or later. To explore the same data visually, [open the interactive example](https://redirectsift.vercel.app/redirect-coverage?ref=github#sample).
+All four CSVs describe a fictional store. Run the command from the extracted [portable release](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.1) with Node.js 20 or later. To explore the same data visually, [open the interactive example](https://redirectsift.vercel.app/redirect-coverage?ref=github#sample).
 
 ```sh
 node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --pages example/pages.csv --markdown
@@ -39,11 +39,11 @@ Now `coverage.breakdown.gap` contains **one page with 32 clicks**. The live grou
 ## Use your own files
 
 - In the Search Console performance report, choose a representative date range. Export the Pages table. Use the English columns `Top pages` and `Clicks` or create a UTF-8 file with `URL,Clicks`. List each page once. Keep one origin per file or use paths throughout.
-- Supply current redirects separately. Use `--live` only for pages confirmed to remain live at the cutover. Search clicks alone do not tell you which pages will remain.
+- Supply current redirects separately. Use `--live` only for pages confirmed to remain live at the cutover. A mixed crawl can include redirects and dead pages. Filter it to confirmed HTTP 200 pages, keep one origin and check the exact spelling. Search clicks alone do not tell you which pages will remain.
 - Verify that the files describe the same site. The comparison uses paths. Parameters, fragments and ambiguous variants require review. The checker only reads local files. It does not sign in to Google or modify a store.
 - `--json` includes record numbers and click counts for pages that need attention, ordered by historical clicks. The first page record is 2 because the header counts as 1. All output modes omit raw URLs. Keep the numbers private when appropriate.
 - Unlisted pages and search evidence that needs review are advisory by default. `--strict` makes them fail the check. The original redirect checks still apply. Use `--crawl` in a separate run [after the migration](check-a-migration.md).
 
 **Read the counts carefully.** The 280 clicks describe historical visits from search to the two unlisted URLs in this file. They say nothing about future losses or revenue. The [Search Console report export](https://support.google.com/webmasters/answer/12919797?hl=en) may show only 1,000 table rows even when the totals cover more data, and [Google may assign clicks to a canonical URL](https://support.google.com/webmasters/answer/17011259?hl=en). Supplement the list with your sitemap, analytics and known external links. See [Google’s guide to site moves](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes).
 
-For a visual review and an editable handoff, [open the browser checker](https://redirectsift.vercel.app/redirect-coverage?ref=github). The CLI is free and works independently.
+Use the [free migration checklist and Excel workbook](https://redirectsift.vercel.app/shopify-migration-checklist?ref=github) to record the owner, decision and test result for each priority page. For a visual review and an editable handoff, [open the browser checker](https://redirectsift.vercel.app/redirect-coverage?ref=github). The CLI is free and works independently.

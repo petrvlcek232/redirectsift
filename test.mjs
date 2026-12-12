@@ -178,3 +178,36 @@ test('a large export counts every page once and rejects row 100001',()=>{
  assert.equal(x.total,1000000);assert.equal(x.pages.length,100000);
  assert.throws(()=>readPages(input+'\n/page-100000,1'),/100,000/);
 });
+
+test('a raw mixed crawl cannot confirm a redirect to a 404, redirect or different host',()=>{
+ const list=s=>readTable(s,'Live URLs',true);
+ for(const bad of [
+ 'Address,Status Code\nhttps://shop.example/good,200\nhttps://shop.example/gone,404',
+ 'URL,HTTP status\n/first,301', 'URL,HTTP status code\n/first,',
+ 'Address,Status Code,Status Code\n/good,200,302',
+ 'Address,URL\n/good,/wrong',
+ 'URL\nhttps://shop.example/first\nhttps://another.example/second',
+ 'URL\nhttps://shop.example/first\nhttp://shop.example/second',
+ 'URL\nhttps://name:password@shop.example/private',
+ 'URL\nhttps://shop.example/old/../new',
+ 'URL\nhttps://shop.example/first\n/second',
+ 'URL,Title\n/x,hello,extra',
+ 'URL\nhttps://shop.example/private?customer=token',
+ 'URL\n/products/a#tab','URL\n/sale*','URL\n//shop.example/x'
+ ]){
+  assert.throws(()=>list(bad),e=>!(/password|shop\.example|private|customer=|token/.test(e.message)));
+ }
+ const x=list('Address,Status Code,Title\nhttps://shop.example/good,200,OK\nhttps://shop.example/other,200,OK');
+ assert.equal(x.size,2);assert.equal(analyze(readTable('/old,/good'),[],x).counts.ready,1);
+});
+test('a similar-looking page is not evidence that a specific destination exists',()=>{
+ for(const page of ['/new/','/NEW','/new.html','/%6Eew']){
+   const x=analyze(readTable('/old,/new'),[],readTable(page,'Live',true),true);
+   assert.equal(x.rows[0].status,'review');assert.equal(x.rows[0].issue,'Target spelling');
+   assert.equal(x.rows[0].output,'');assert.equal(x.sources.get('/old').status,'review');
+ }
+ const tied=analyze(readTable('/old,/middle\n/middle,/new'),[],readTable('/NEW','Live',true));
+ assert.equal(tied.counts.review,2);
+ const exact=analyze(readTable('/old,/new'),[],readTable('/NEW\n/new','Live',true));
+ assert.equal(exact.counts.ready,1);
+});

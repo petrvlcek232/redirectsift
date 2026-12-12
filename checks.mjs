@@ -17,20 +17,31 @@ export function readTable(text, label='Proposed redirects', inventory=false){
   }});
   const names=(data[0]||[]).map(header);
   if(inventory){
-    const idx=names.findIndex(n=>['address','url','path','page','top pages','landing page','live url'].includes(n));
+    const paths=names.flatMap((n,i)=>['address','url','path','page','top pages','landing page','live url'].includes(n)?[i]:[]);
+    const statuses=names.flatMap((n,i)=>['status code','http status','http status code'].includes(n)?[i]:[]);
+    if(paths.length>1||statuses.length>1)throw Error('Use one Address or URL column and at most one HTTP status code column for live pages.');
+    const idx=paths[0]??-1,status=statuses[0]??-1;
     const set=new Set(),exactPaths=new Set();
+    let site=null;
     for(const [i,row] of data.entries()){
       if(i===0&&idx>=0)continue;
-      let val=(row[Math.max(idx,0)]||'').trim();
       if(idx<0&&row.length!==1)throw Error('Add a URL or Address header to your list of live pages.');
+      if(row.length!==names.length)throw Error('Live pages, record '+(i+1)+'. The number of columns changed. Check CSV quoting.');
+      if(status>=0&&row[status].trim()!=='200')throw Error('Live pages, record '+(i+1)+'. Filter the crawl to final HTTP 200 pages. Use the crawl comparison for redirect responses.');
+      let val=(row[Math.max(idx,0)]||'').trim(),origin='';
+      if(/[?#*]/.test(val))throw Error('Live pages, record '+(i+1)+'. Supply the verified base path without a query, fragment or wildcard.');
       if(/^https?:\/\//i.test(val)){
-        try{val=new URL(val).pathname;}catch{val='';}
+        const parts=val.match(/^https?:\/\/([^/]+)(.*)$/i);
+        if(!parts||/[@\s\\\u0000-\u001f\u007f]/.test(parts[1]))throw Error('Live pages, record '+(i+1)+'. Use full URLs without credentials.');
+        try {origin=new URL(val).origin;}catch{throw Error('Live pages, record '+(i+1)+'. Check the URL.');}
+        val=parts[2]||'/';
       }
-      val=val.split(/[?#]/)[0];
+      if(site!==null&&site!==origin)throw Error('Live pages, record '+(i+1)+'. Use one origin (scheme, host and port), or paths only. Separate different stores.');
+      site=origin;
       if(!/^\/(?!\/)/.test(val)||unsafe(val))throw Error('Invalid live page at record '+(i+1)+'. Use full URLs or paths starting with /.');
       set.add(key(val));exactPaths.add(val);
     }
-    if(!set.size||set.size>LIMIT) throw Error('Include 1 to 100,000 live paths.');
+    if(!set.size||data.length-Number(idx>=0)>LIMIT) throw Error('Include 1 to 100,000 live paths.');
     Object.defineProperty(set,'exactPaths',{value:exactPaths});
     return set;
   }
@@ -124,7 +135,9 @@ export function analyze(proposed,existing=[],live=null,withCoverage=false){
       path.push(cursor);seen.add(cursor);
       const r=item.first, next=graph.get(r.t);
       if(!next){
-        end=live&&!live.has(r.t)?{fail:review('Unlisted target','This destination is missing from the supplied live inventory. Verify the page or add it to the inventory.')}:{dest:r.to,hops:0};
+        if(live&&!live.has(r.t))end={fail:review('Unlisted target','This destination is missing from the supplied live inventory. Verify the page or add it to the inventory.')};
+        else if(live?.exactPaths&&!live.exactPaths.has(r.to))end={fail:review('Target spelling','The working page differs by case, encoding, .html or trailing slash. Check the exact destination.')};
+        else end={dest:r.to,hops:0};
         break;
       }
       if(next.first.from!==r.to){end={fail:review('Path variation','An intermediate path differs by case, encoding, .html or trailing slash. Check it manually.')};break;}

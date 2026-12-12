@@ -2,7 +2,7 @@
 
 Check Shopify redirect maps before import, find missing paths in **Google Search Console** exports and compare the plan with **Screaming Frog All Redirects** exports after launch. This local command-line utility flags loops, accidental replacements and wrong final URLs. It uses no store credentials and makes no live requests.
 
-[Try it in a browser](https://redirectsift.vercel.app/?ref=github#sample) · [Download the CLI](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.0) · [CSV format guide](https://redirectsift.vercel.app/guide?ref=github)
+[Try it in a browser](https://redirectsift.vercel.app/?ref=github#sample) · [Download the CLI](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.1) · [CSV format guide](https://redirectsift.vercel.app/guide?ref=github)
 
 [![A single 301 can end in HTTP 200 on the wrong product. Watch the sample migration.](docs/comparison.jpg)](https://redirectsift.vercel.app/demo?ref=github)
 
@@ -10,7 +10,7 @@ Check Shopify redirect maps before import, find missing paths in **Google Search
 
 ## Run the release without installing dependencies
 
-Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and seven fictional CSVs.
+Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.1), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and seven fictional CSVs.
 
 ```sh
 node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --markdown
@@ -50,7 +50,7 @@ The first file gives two matches out of eight, with one wrong page, one failure,
 To use `redirectsift` from a project folder with Node.js 20 or later, install the tagged GitHub archive. This is optional. The portable ZIP works independently. Use a new directory if your current project has its own JavaScript dependencies.
 
 ```sh
-npm install --ignore-scripts --no-save https://github.com/petrvlcek232/redirectsift/archive/refs/tags/v1.3.0.tar.gz
+npm install --ignore-scripts --no-save https://github.com/petrvlcek232/redirectsift/archive/refs/tags/v1.3.1.tar.gz
 npx --no-install redirectsift --help
 npx --no-install redirectsift proposed.csv --current current.csv --pages pages.csv --markdown
 ```
@@ -81,7 +81,7 @@ node cli.mjs proposed.csv --current existing.csv --live live-pages.csv --json > 
 
 - **Proposed** is a UTF-8 CSV or TSV with `Redirect from` and `Redirect to`. Two headerless columns starting with paths also work.
 - **Current** is an optional unmodified Shopify URL redirect export.
-- **Live** is an optional one-store inventory. Supply one path per line or a CSV with a URL or Address column. Filter it to final, working pages yourself. The tool uses only the path.
+- **Live inventory** is optional. Use `--live` for one store at a time. Supply a list of paths or a CSV with a single `Address` or `URL` column. Use paths throughout, or absolute URLs with the same scheme, host and port. Leave out parameters and fragments. Include only confirmed final pages. If the file contains `Status Code`, `HTTP Status` or `HTTP Status Code`, every row must be 200. A destination that differs by case, encoding, `.html` or a trailing slash needs a manual check.
 - **Limits** are 100,000 rows and 16 MiB per file. Keep connected chains together.
 
 Exit code 0 means no blocked or uncertain rows. Code 1 means something needs attention. Add `--strict` to fail on duplicate or chained rules as well. Code 2 means invalid input. JSON output contains row numbers and reasons, with no store paths, so you can keep client URLs out of routine build logs.
@@ -102,6 +102,7 @@ node cli.mjs proposed.csv --current existing.csv --markdown > migration-notes.md
 - Existing redirects that would gain a new hop
 - Common reserved Shopify sources, collection filters, query strings, possible wildcards and unsafe path variants
 - Live sources and destinations missing from the supplied inventory
+- Similar-looking destinations whose spelling differs from the verified live path
 
 This is conservative static analysis. It cannot verify current HTTP responses, content relevance, locale rules or whether Shopify will accept a given file. Treat each proposed match as a decision for a human. Test your URLs before and after the migration. See [Shopify’s redirect rules](https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect).
 
