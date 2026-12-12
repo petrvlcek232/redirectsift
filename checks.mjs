@@ -61,6 +61,7 @@ function pathCheck(r){
   if(r.malformed)return held('Column count','Check for missing fields or unquoted commas in this CSV record.');
   if(!r.from||!r.to)return held('Missing value','Supply both the source path and the destination.');
   if(!r.from.startsWith('/')||unsafe(r.from))return held('Invalid source','Use a single leading slash, no domain, no whitespace and valid path encoding.');
+  if(r.from.includes('*')||r.to.includes('*'))return review('Possible wildcard','Check each literal source and target. Pattern rules require manual review.');
   if(/[?#]/.test(r.from))return review('Query or fragment','Match the base page separately. Test parameters and fragments on the storefront.');
   const k=r.k;
   const local=k.replace(/^\/[a-z]{2}(?:-[a-z]{2})?(?=\/)/i,'');

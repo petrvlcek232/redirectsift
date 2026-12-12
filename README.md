@@ -4,11 +4,21 @@ Check a Shopify redirect CSV before it changes a store. This small command-line 
 
 [Try the browser version with a sample migration](https://redirectsift.vercel.app/?ref=github#sample) · [CSV format guide](https://redirectsift.vercel.app/guide) · [Shopify's URL redirect rules](https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect)
 
-## A three-file example
+## Run the release without installing dependencies
+
+Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.1.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and three fictional CSVs.
+
+```sh
+node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --markdown
+```
+
+The exercise deliberately reports issues and exits with status 1. Check the **Would overwrite** entry against the two source files. You can also try the [interactive sample project](https://redirectsift.vercel.app/?ref=github#sample) in a browser or [get the two-column CSV template](https://redirectsift.vercel.app/shopify-redirect-template?ref=github).
+
+## Run from the source repository
 
 A stockist already has `/outlet → /collections/sale`. The migration file adds `/outlet → /collections/last-chance`. Each CSV looks fine on its own. Imported together, the new rule can replace the existing destination. The checker holds that row for review.
 
-Use Node.js 20 or later.
+To run the tests and inspect the source, use Node.js 20 or later.
 
 ```sh
 git clone https://github.com/petrvlcek232/redirectsift.git
@@ -33,19 +43,27 @@ node cli.mjs proposed.csv --current existing.csv --live live-pages.csv --json > 
 
 Exit code 0 means no blocked or uncertain rows. Code 1 means something needs attention. Add `--strict` to fail on duplicate or chained rules as well. Code 2 means invalid input. JSON output contains row numbers and reasons, with no store paths, so you can keep client URLs out of routine build logs.
 
+## Include a summary in a project handoff
+
+The markdown option writes counts by issue and omits the input URLs and filenames. Use it for an internal review note. Review the counts before sharing. The exit code still reflects the check result.
+
+```sh
+node cli.mjs proposed.csv --current existing.csv --markdown > migration-notes.md
+```
+
 ## What gets checked
 
 - Loops and paths leading into them
 - Duplicate rules and different targets for one source
 - Existing destinations that would be replaced
 - Existing redirects that would gain a new hop
-- Common reserved Shopify sources, collection filters, query strings and unsafe path variants
+- Common reserved Shopify sources, collection filters, query strings, possible wildcards and unsafe path variants
 - Live sources and destinations missing from the supplied inventory
 
 This is conservative static analysis. It cannot verify current HTTP responses, content relevance, locale rules or whether Shopify will accept a given file. Treat each proposed match as a decision for a human. Test your URLs before and after the migration.
 
 ## Need a clean export?
 
-The [browser checker](https://redirectsift.vercel.app/?ref=github) has a row editor, a free sample and small-file exports. The optional [offline editions](https://redirectsift.vercel.app/?ref=github#pricing) add larger exports and client reporting for US businesses. This repository contains the free MIT-licensed command-line checker only. No subscription or account is required for it.
+The [browser checker](https://redirectsift.vercel.app/?ref=github) has a row editor, a free sample and small-file exports. For US businesses, the [offline editions](https://redirectsift.vercel.app/pricing?ref=github) add full-size exports and client reporting. Solo is $49 for one person. Agency is $149 for up to five at one firm. Each price is a single purchase of version 1. This repository contains the free MIT-licensed command-line checker only. No subscription or account is required for it.
 
 Maintained by GEO Tracker AI. Independent of Shopify. Please use synthetic examples for bug reports. Never include a client CSV or tokens in public issues.
