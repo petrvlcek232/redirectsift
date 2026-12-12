@@ -1,8 +1,8 @@
 # RedirectSift
 
-Check Shopify redirect maps before import and compare them with **Screaming Frog All Redirects** exports after launch. This local command-line utility flags loops, accidental replacements and wrong final URLs. It uses no store credentials and makes no live requests.
+Check Shopify redirect maps before import, find missing paths in **Google Search Console** exports and compare the plan with **Screaming Frog All Redirects** exports after launch. This local command-line utility flags loops, accidental replacements and wrong final URLs. It uses no store credentials and makes no live requests.
 
-[Try it in a browser](https://redirectsift.vercel.app/?ref=github#sample) · [Download the CLI](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.2.0) · [CSV format guide](https://redirectsift.vercel.app/guide?ref=github)
+[Try it in a browser](https://redirectsift.vercel.app/?ref=github#sample) · [Download the CLI](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.0) · [CSV format guide](https://redirectsift.vercel.app/guide?ref=github)
 
 [![A single 301 can end in HTTP 200 on the wrong product. Watch the sample migration.](docs/comparison.jpg)](https://redirectsift.vercel.app/demo?ref=github)
 
@@ -10,13 +10,23 @@ Check Shopify redirect maps before import and compare them with **Screaming Frog
 
 ## Run the release without installing dependencies
 
-Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.2.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and six fictional CSVs.
+Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.0), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and seven fictional CSVs.
 
 ```sh
 node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --markdown
 ```
 
 The exercise deliberately reports issues and exits with status 1. Check the **Would overwrite** entry against the two source files. You can also try the [interactive sample project](https://redirectsift.vercel.app/?ref=github#sample) in a browser or [get the two-column CSV template](https://redirectsift.vercel.app/shopify-redirect-template?ref=github).
+
+## Find gaps that a redirect CSV cannot show you
+
+```sh
+node redirectsift.mjs example/proposed.csv --current example/current.csv --live example/live-pages.csv --pages example/pages.csv --markdown
+```
+
+Two pages with **280 of 1,000 historical clicks** are missing from the example map, existing rules and live list. One can stay where it is. [Follow the exercise](docs/find-missing-urls.md) or [review the sample in your browser](https://redirectsift.vercel.app/redirect-coverage?ref=github#sample).
+
+Use an English Pages export with `Top pages` and `Clicks`. The checker groups historical clicks by evidence and flags missing pages for review. This is a prioritization aid. It cannot predict traffic losses. `--strict` also fails for unlisted or uncertain search pages. Use `--json` for record numbers.
 
 ## Compare the approved map with the crawl
 
@@ -31,7 +41,7 @@ The first file gives two matches out of eight, with one wrong page, one failure,
 - `--from https://old.example` and `--to https://new.example` supply origins for paths during a domain change. The [worked example](docs/check-a-migration.md) explains the columns.
 - `--json` includes counts and issue record numbers. `--markdown` gives a table of counts. These reports omit raw URLs.
 - A missed match exits with code 1. `--strict` also fails on extra observations or invalid starting URLs. Invalid files or options exit with code 2.
-- Run the pre-import and after-launch checks separately. `--crawl` cannot be combined with `--current` or `--live`.
+- Run the pre-import and after-launch checks separately. `--crawl` cannot be combined with `--current`, `--live` or `--pages`.
 
 ## Run from the source repository
 
@@ -85,4 +95,4 @@ This is conservative static analysis. It cannot verify current HTTP responses, c
 
 The [browser checker](https://redirectsift.vercel.app/?ref=github) has a row editor, a free sample and small-file exports. For US businesses, the [offline editions](https://redirectsift.vercel.app/pricing?ref=github) add full-size exports and client reporting. Solo is $49 for one person. Agency is $149 for up to five at one firm. Each price is a single purchase of version 1. This repository contains the free MIT-licensed command-line checker only. No subscription or account is required for it.
 
-Maintained by GEO Tracker AI. Independent of Shopify and Screaming Frog. Please use synthetic examples for bug reports. Never include a client CSV or tokens in public issues.
+Maintained by GEO Tracker AI. Independent of Shopify, Google and Screaming Frog. Please use synthetic examples for bug reports. Never include a client CSV or tokens in public issues.

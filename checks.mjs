@@ -18,7 +18,7 @@ export function readTable(text, label='Proposed redirects', inventory=false){
   const names=(data[0]||[]).map(header);
   if(inventory){
     const idx=names.findIndex(n=>['address','url','path','page','top pages','landing page','live url'].includes(n));
-    const set=new Set();
+    const set=new Set(),exactPaths=new Set();
     for(const [i,row] of data.entries()){
       if(i===0&&idx>=0)continue;
       let val=(row[Math.max(idx,0)]||'').trim();
@@ -28,9 +28,10 @@ export function readTable(text, label='Proposed redirects', inventory=false){
       }
       val=val.split(/[?#]/)[0];
       if(!/^\/(?!\/)/.test(val)||unsafe(val))throw Error('Invalid live page at record '+(i+1)+'. Use full URLs or paths starting with /.');
-      set.add(key(val));
+      set.add(key(val));exactPaths.add(val);
     }
     if(!set.size||set.size>LIMIT) throw Error('Include 1 to 100,000 live paths.');
+    Object.defineProperty(set,'exactPaths',{value:exactPaths});
     return set;
   }
   const pos=heads.map(aliases=>names.flatMap((v,i)=>aliases.includes(v)?[i]:[]));
@@ -91,7 +92,7 @@ function pathCheck(r){
 function prepare(data,existing){
   return data.map(r=>({...r,existing,k:key(r.from.split(/[?#]/)[0]),t:key(r.to.split(/[?#]/)[0])}));
 }
-export function analyze(proposed,existing=[],live=null){
+export function analyze(proposed,existing=[],live=null,withCoverage=false){
   const fresh=prepare(proposed,false), prior=prepare(existing,true);
   const index=new Map(), incoming=new Map();
   for(const r of [...prior,...fresh]){
@@ -153,5 +154,31 @@ export function analyze(proposed,existing=[],live=null){
     counts[judge.status]++;
     return {...r,...judge,output,hops};
   });
-  return {rows,counts,existing:prior.length,live:live?.size||0,capacity:index.size};
+  const report={rows,counts,existing:prior.length,live:live?.size||0,capacity:index.size};
+  // Keep the first rule for each source and its effective status. Existing rules
+  // are intentionally excluded from the proposed import file.
+  if(withCoverage){
+    const sources=new Map();
+    for(const [k,item] of graph){
+      const r=item.first;
+      const end=item.issue?null:resolve(k);
+      const issue=item.issue||end?.fail;
+      const status=issue?'review':r.existing?(end.hops>1?'review':'existing'):'proposed';
+      sources.set(k,{from:r.from,number:r.n,existing:r.existing,status,
+        issue:issue?.issue||(end.hops>1?(r.existing?'Chain in current rules':'Shortened chain'):'Direct'),
+        destination:issue?'':end.dest});
+    }
+    // Full URL sources are invalid Shopify import paths. Expose potential matches
+    // for review only, including cases with a different host.
+    for(const r of fresh){
+      if(!/^https?:\/\//i.test(r.from))continue;
+      try{
+        const path=new URL(r.from).pathname,k=key(path);
+        if(!sources.has(k))sources.set(k,{from:path,number:r.n,existing:false,status:'review',issue:'Full URL in source',destination:''});
+      }catch{ /* Already flagged by the main map check. */ }
+    }
+    Object.defineProperty(report,'sources',{value:sources});
+  }
+  return report;
 }
+export { key as pathKey, unsafe as unsafePath };

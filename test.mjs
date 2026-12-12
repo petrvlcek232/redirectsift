@@ -127,3 +127,54 @@ test('the second measurement accounts for every rule in the same plan',()=>{
  assert.equal(x.total,x.observed);
  assert.deepEqual(x.issues,[]);
 });
+
+import {readPages,coverageReport} from './coverage.mjs';
+const coverageArgs=['example/proposed.csv','--current','example/current.csv','--live','example/live-pages.csv','--pages','example/pages.csv'];
+test('coverage accounts for all clicks in the same project as the browser sample',()=>{
+ const r=exec([...coverageArgs,'--json']);assert.equal(r.status,1);
+ const x=JSON.parse(r.stdout);
+ assert.deepEqual(x.counts,{ready:8,hold:5,chain:1,review:2,skip:2});
+ assert.equal(x.coverage.pages,10);assert.equal(x.coverage.clicks,1000);
+ assert.deepEqual(x.coverage.breakdown,{
+  gap:{rows:2,clicks:280},review:{rows:2,clicks:228},proposed:{rows:3,clicks:359},existing:{rows:1,clicks:20},live:{rows:2,clicks:113}});
+ assert.deepEqual(x.coverage.issues.map(r=>r.row),[2,4,7,9]);
+ assert.equal(JSON.parse(exec([...coverageArgs.slice(0,-2),'--json']).stdout).coverage,undefined);
+});
+test('text, Markdown and JSON never echo searched URLs and raw filenames',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'redirectsift-local-'));
+ try{
+  const path=join(dir,'private-search-export.csv');
+  writeFileSync(path,'Top pages,Clicks\nhttps://private.example/replacement?key=hidden,123\nhttps://private.example/unknown-path,94');
+  for(const flags of [[],['--markdown'],['--json']]){
+   const x=exec(['example/current.csv','--pages',path,...flags]);
+   assert.equal(x.status,0);assert.match(x.stdout,/217/);
+   assert.doesNotMatch(x.stdout+x.stderr,/private|hidden|key=|unknown-path|replacement\?/i);
+  }
+  assert.equal(exec(['example/current.csv','--pages',path,'--strict']).status,1);
+  writeFileSync(path,'URL,Clicks\n/outlet,16\n/vip,0');
+  assert.equal(exec(['example/current.csv','--pages',path,'--strict']).status,0);
+ }finally{rmSync(dir,{recursive:true,force:true})}
+});
+test('ambiguous data and incompatible switches exit with input errors',()=>{
+ for(const a of [[...followup,'--pages','example/pages.csv'],[plan,'--pages',plan],[...coverageArgs,'--from','https://former.example'],[plan,'--pages=']]){
+  assert.equal(exec(a).status,2);
+ }
+ for(const v of ['/same,1\n/same,2','https://one.example/a,1\nhttps://two.example/b,2','https://user:token@private.example/secret,1','/x,1.2','/x,-1','/x,1234560000000000000000','//y,123']){
+  assert.throws(()=>readPages('URL,Clicks\n'+v),e=>!(/token|private\.example|secret/.test(e.message)));
+ }
+});
+test('page spelling variants, live pages, missing inputs and non-redirected sources',()=>{
+ const live=readTable('URL\n/new\n/keep','Live',true);
+ const r=analyze(readTable('/old,/new'),[],live,true);
+ const p=readPages('URL;Clicks\n/old;1\n/old/;2\n/old?utm=xxx;3\n/keep;4\n/missing;5\n/;6');
+ const x=coverageReport(p,r,live);
+ assert.equal(x.total,21);
+ assert.deepEqual(x.rows.map(row=>row.status),['review','gap','live','review','review','proposed']);
+ assert.ok(!JSON.stringify(x).includes('xxx'));
+});
+test('a large export counts every page once and rejects row 100001',()=>{
+ const input='Page,Clicks\n'+Array.from({length:100000},(_,i)=>'/page-'+i+',10').join('\n');
+ const x=readPages(input);
+ assert.equal(x.total,1000000);assert.equal(x.pages.length,100000);
+ assert.throws(()=>readPages(input+'\n/page-100000,1'),/100,000/);
+});
