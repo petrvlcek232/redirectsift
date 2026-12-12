@@ -43,6 +43,20 @@ The first file gives two matches out of eight, with one wrong page, one failure,
 - A missed match exits with code 1. `--strict` also fails on extra observations or invalid starting URLs. Invalid files or options exit with code 2.
 - Run the pre-import and after-launch checks separately. `--crawl` cannot be combined with `--current`, `--live` or `--pages`.
 
+[![Output from both sample crawls. Two of eight redirects match initially and all eight match after correction.](docs/terminal.png)](docs/check-a-migration.md)
+
+## Install as a local command
+
+To use `redirectsift` from a project folder with Node.js 20 or later, install the tagged GitHub archive. This is optional. The portable ZIP works independently. Use a new directory if your current project has its own JavaScript dependencies.
+
+```sh
+npm install --ignore-scripts --no-save https://github.com/petrvlcek232/redirectsift/archive/refs/tags/v1.3.0.tar.gz
+npx --no-install redirectsift --help
+npx --no-install redirectsift proposed.csv --current current.csv --pages pages.csv --markdown
+```
+
+Replace the three paths with your files. For regular use in a team project, pin a reviewed version in your dependency manifest and lockfile. Treat input files and reports as confidential.
+
 ## Run from the source repository
 
 A stockist already has `/outlet → /collections/sale`. The migration file adds `/outlet → /collections/last-chance`. Each CSV looks fine on its own. Imported together, the new rule can replace the existing destination. The checker holds that row for review.
