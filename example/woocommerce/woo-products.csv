@@ -1,0 +1,12 @@
+ID,Type,SKU,Published,Parent
+100,variable,SHIRT,1,
+101,variation,LIN-OAT,1,SHIRT
+102,variation,LIN-INK,1,SHIRT
+110,simple,0007,1,
+120,variable,,1,
+121,variation,CUP-S,1,id:120
+122,variation,CUP-L,1,id:120
+130,simple,VASE-0,1,
+140,simple,SOCK-2,1,
+150,simple,TRAY,0,
+160,simple,LAMP-4,1,

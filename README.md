@@ -8,6 +8,8 @@ Check Shopify redirect maps before import, find missing paths in **Google Search
 
 **Why compare URLs?** The plan says `/shirt` should go to `/products/oat-shirt`. The crawl shows `/products/linen-shirt`, which still returns 200. [Follow the worked example](docs/check-a-migration.md) or [compare the sample now](https://redirectsift.vercel.app/redirect-map-checker?ref=github#sample).
 
+**Moving from WooCommerce?** Two colors can agree on one Shopify product while the original `/shop/` path still blocks the redirect. Get [three sample CSVs and the ID-to-SKU walkthrough](docs/woocommerce-to-shopify-redirects.md) or [run the example](https://redirectsift.vercel.app/woocommerce-to-shopify-redirects?ref=github#sku-example).
+
 ## Review a migration with an agent
 
 The [Shopify SEO redirect audit skill](skills/shopify-seo-redirect-audit/SKILL.md) includes the same portable checker as release 1.3.1. It reports record numbers and decision counts, prioritizes unresolved pages by historical clicks, and checks whether each planned redirect reached the correct final URL. Read the instructions and script before installing.

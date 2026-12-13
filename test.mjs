@@ -245,3 +245,12 @@ test('the portable Shopify SEO skill agrees with the CLI from a standalone direc
    }
  }finally{await fs.rm(folder,{recursive:true,force:true})}
 });
+
+test('The WooCommerce example has two matched paths but only one Shopify candidate',()=>{
+ const r=exec(['example/woocommerce/matched.csv','--json']);
+ assert.equal(r.status,1);
+ const result=JSON.parse(r.stdout);
+ assert.deepEqual(result.counts,{ready:1,hold:1,chain:0,review:0,skip:0});
+ assert.deepEqual(result.issues.map(x=>[x.row,x.issue]),[[2,'Reserved path']]);
+ assert.doesNotMatch(r.stdout,/weekender|linen-shirt|shop\.example|0007/);
+});
