@@ -1,0 +1,4 @@
+interface:
+  display_name: "Shopify SEO Redirect Audit"
+  short_description: "Check Shopify redirect maps and crawl exports locally"
+  default_prompt: "Use $shopify-seo-redirect-audit to review my redirect CSV before a Shopify migration and flag decisions by row."

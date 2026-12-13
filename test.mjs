@@ -211,3 +211,37 @@ test('a similar-looking page is not evidence that a specific destination exists'
  const exact=analyze(readTable('/old,/new'),[],readTable('/NEW\n/new','Live',true));
  assert.equal(exact.counts.ready,1);
 });
+
+test('the portable Shopify SEO skill agrees with the CLI from a standalone directory',async()=>{
+ const fs=await import('node:fs/promises'),os=await import('node:os'),path=await import('node:path');
+ const folder=await fs.mkdtemp(path.join(os.tmpdir(),'redirectsift-skill-'));
+ try{
+   const skill='skills/shopify-seo-redirect-audit';
+   await fs.cp(skill,folder,{recursive:true});
+   const executable=path.join(folder,'scripts/redirectsift.mjs');
+   const fixtures=(...paths)=>paths.map(x=>x.startsWith('--')?x:path.resolve('example',x));
+   const examples=[
+     [fixtures('proposed.csv','--current','current.csv','--live','live-pages.csv','--pages','pages.csv','--strict','--json'),1],
+     [fixtures('approved.csv','--crawl','all-redirects.csv','--strict','--json'),1],
+     [fixtures('approved.csv','--crawl','recrawl.csv','--strict','--json'),0],
+     [fixtures('proposed.csv','--current','current.csv','--markdown'),1],
+     [fixtures('proposed.csv','--pages','absent.csv','--json'),2],
+     [fixtures('approved.csv','--current','current.csv','--crawl','recrawl.csv'),2],
+   ];
+   for(const [args,code] of examples){
+     const result=spawnSync(process.execPath,[executable,...args],{cwd:folder,encoding:'utf8'});
+     const cli=exec(args);
+     assert.equal(result.status,code);
+     assert.equal(cli.status,code);
+     assert.equal(result.stdout,cli.stdout);
+     assert.equal(result.stderr,cli.stderr);
+     assert.doesNotMatch(result.stdout+result.stderr,/\/Users\/|\.example\/|\/products\/|\/collections\/|new-arrivals|absent\.csv/);
+     if(args.includes('--pages')&&code===1){
+       const parsed=JSON.parse(result.stdout);
+       assert.equal(parsed.total,18);
+       assert.deepEqual(parsed.coverage.breakdown.gap,{rows:2,clicks:280});
+       assert.deepEqual(parsed.coverage.issues.filter(x=>x.status==='gap').map(x=>[x.row,x.clicks]),[[2,248],[9,32]]);
+     }
+   }
+ }finally{await fs.rm(folder,{recursive:true,force:true})}
+});

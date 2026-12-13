@@ -8,6 +8,22 @@ Check Shopify redirect maps before import, find missing paths in **Google Search
 
 **Why compare URLs?** The plan says `/shirt` should go to `/products/oat-shirt`. The crawl shows `/products/linen-shirt`, which still returns 200. [Follow the worked example](docs/check-a-migration.md) or [compare the sample now](https://redirectsift.vercel.app/redirect-map-checker?ref=github#sample).
 
+## Review a migration with an agent
+
+The [Shopify SEO redirect audit skill](skills/shopify-seo-redirect-audit/SKILL.md) includes the same portable checker as release 1.3.1. It reports record numbers and decision counts, prioritizes unresolved pages by historical clicks, and checks whether each planned redirect reached the correct final URL. Read the instructions and script before installing.
+
+```sh
+npx skills add https://github.com/petrvlcek232/redirectsift --skill shopify-seo-redirect-audit
+```
+
+Choose the agent and scope that fit your project. You can also copy the [skill folder](https://github.com/petrvlcek232/redirectsift/tree/main/skills/shopify-seo-redirect-audit) and run `node scripts/redirectsift.mjs --help` inside it. The checker only needs Node.js 20+ and the local files. The agent you use has its own data handling rules. Use synthetic data when evaluating it.
+
+Try this request in a checkout of this repository.
+
+> Use $shopify-seo-redirect-audit with the proposed map, current rules, live pages and Pages export in `example/`. Show the two gaps with the most historical clicks. Separate them from rules that already exist but need a decision. Leave all files unchanged.
+
+Check the result against the [worked example](docs/find-missing-urls.md). For row editing and printable client reports, open the [browser example](https://redirectsift.vercel.app/redirect-coverage?ref=github#sample).
+
 ## Run the release without installing dependencies
 
 Download the [portable command-line checker](https://github.com/petrvlcek232/redirectsift/releases/tag/v1.3.1), extract the archive and run the following command in its directory. You need Node.js 20 or later. The package includes the parser and seven fictional CSVs.
